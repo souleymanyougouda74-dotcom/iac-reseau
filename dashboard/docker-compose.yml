@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    
+    container_name: ansible-dashboard
+    
+    ports:
+      - "5000:5000"
+    
+    environment:
+      - FLASK_ENV=production
+      - FLASK_DEBUG=0
+    
+    volumes:
+      # Montez votre répertoire Ansible pour que le conteneur accède aux playbooks
+      - /home/souleymanou-yougouda/iac-reseau:/app/project:ro
+      # Montez votre clé SSH pour la connexion aux routeurs
+      - ~/.ssh:/root/.ssh:ro
+      # Montez le fichier ansible.cfg si vous en avez un
+      - /home/souleymanou-yougouda/iac-reseau/ansible.cfg:/app/ansible.cfg:ro
+    
+    networks:
+      - ansible_network
+    
+    restart: unless-stopped
+    
+    # Optionnel : Log des erreurs
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  ansible_network:
+    driver: bridge

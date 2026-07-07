@@ -1,0 +1,13 @@
+---
+- name: Validation de la connexion IaC avec FRRouting via SSH
+  hosts: all
+  gather_facts: no
+
+  tasks:
+    - name: Executer une commande brute sans Python
+      ansible.builtin.raw: uname -a
+      register: sys_output
+
+    - name: Afficher le resultat final
+      debug:
+        msg: "Connexion SSH REUSSIE sur {{ inventory_hostname }} ! Reponse : {{ sys_output.stdout | trim }}"

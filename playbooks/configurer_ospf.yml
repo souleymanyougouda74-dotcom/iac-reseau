@@ -1,0 +1,26 @@
+---
+- name: Configuration OSPF sur les conteneurs FRR de GNS3
+  hosts: routeurs
+  gather_facts: no
+  connection: ssh
+  become: yes
+  tasks:
+    - name: Appliquer la configuration OSPF a l'interieur du conteneur Docker FRR
+      shell: |
+        docker exec {{ inventory_hostname | lower }} vtysh -c 'configure terminal' \
+              -c 'router ospf' \
+              -c 'ospf router-id {{ ospf_router_id }}' \
+              {% for item in interfaces %}
+              -c 'interface {{ item.name }}' \
+              -c 'ip ospf area 0.0.0.0' \
+              {% endfor %}
+              -c 'write memory'
+      register: container_ospf_output
+
+    - name: Verifier instantanement les voisins OSPF dans le conteneur
+      shell: "docker exec {{ inventory_hostname | lower }} vtysh -c 'show ip ospf neighbor'"
+      register: container_ospf_neighbor
+
+    - name: Afficher le resultat du voisinage OSPF
+      debug:
+        var: container_ospf_neighbor.stdout_lines

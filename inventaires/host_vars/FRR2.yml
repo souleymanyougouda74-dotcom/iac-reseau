@@ -1,0 +1,9 @@
+---
+ospf_router_id: 2.2.2.2
+interfaces:
+  - name: eth1
+    ip: 10.0.12.2/24
+    description: "Lien A vers FRR1"
+  - name: eth2
+    ip: 10.0.23.2/24
+    description: "Lien B vers FRR3"

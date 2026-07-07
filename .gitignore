@@ -1,0 +1,13 @@
+# Environnement Python virtuel (trop volumineux)
+venv/
+
+# Fichiers de cache Python
+__pycache__/
+*.pyc
+
+# Fichiers temporaires Ansible
+*.retry
+
+# NE JAMAIS versionner les mots de passe en clair !
+secrets.yml
+vault_password.txt

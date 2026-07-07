@@ -1,0 +1,22 @@
+---
+- name: Deploiement et Configuration de Masse (50 Routeurs)
+  hosts: production_routers
+  gather_facts: no
+  serial: 50 
+
+  tasks:
+    - name: 1. Verification de la connectivite SSH
+      ansible.builtin.raw: echo "Connexion OK"
+      register: ssh_test
+
+    - name: 2. Verification du statut initial de FRR
+      ansible.builtin.raw: rc-service frr status
+      register: status_output
+
+    - name: 3. Demarrage et Activation de FRR au demarrage (Boot)
+      ansible.builtin.raw: rc-update add frr default && rc-service frr start
+      register: start_output
+
+    - name: Affichage du statut final pour chaque routeur
+      debug:
+        msg: "Routeur {{ inventory_hostname }} est operationnel et configure !"

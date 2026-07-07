@@ -1,0 +1,17 @@
+---
+- name: Activation et Configuration du routage dynamique OSPF
+  hosts: production_routers
+  gather_facts: no
+  serial: 50
+
+  tasks:
+    - name: 1. Configuration du processus OSPF et declaration du reseau
+      ansible.builtin.raw: vtysh -c "configure terminal" -c "router ospf" -c "network 10.0.0.0/24 area 0" -c "log-adjacency-changes"
+      register: ospf_output
+
+    - name: 2. Sauvegarde de la configuration OSPF
+      ansible.builtin.raw: vtysh -c "write memory"
+
+    - name: Affichage de confirmation
+      debug:
+        msg: "OSPF a ete active avec succes sur {{ inventory_hostname }} !"

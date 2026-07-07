@@ -1,0 +1,21 @@
+---
+- name: Configuration de la matrice IP du reseau (Interfaces eth1)
+  hosts: production_routers
+  gather_facts: no
+  serial: 50
+
+  tasks:
+    - name: 1. Configuration de l'adresse IP pour FRR8.2.2-1
+      ansible.builtin.raw: vtysh -c "configure terminal" -c "interface eth1" -c "ip address 10.0.0.1/24" -c "no shutdown"
+      when: inventory_hostname == "FRR8.2.2-1"
+
+    - name: 2. Configuration de l'adresse IP pour FRR8.2.2-2
+      ansible.builtin.raw: vtysh -c "configure terminal" -c "interface eth1" -c "ip address 10.0.0.2/24" -c "no shutdown"
+      when: inventory_hostname == "FRR8.2.2-2"
+
+    - name: 3. Configuration de l'adresse IP pour FRR8.2.2-3
+      ansible.builtin.raw: vtysh -c "configure terminal" -c "interface eth1" -c "ip address 10.0.0.3/24" -c "no shutdown"
+      when: inventory_hostname == "FRR8.2.2-3"
+
+    - name: 4. Sauvegarde de la configuration en memoire
+      ansible.builtin.raw: vtysh -c "write memory"

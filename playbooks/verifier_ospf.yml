@@ -1,0 +1,14 @@
+---
+- name: Verification de l'etat du protocole OSPF
+  hosts: routeurs
+  gather_facts: no
+  connection: ssh
+  become: yes
+  tasks:
+    - name: Executer la commande de verification des voisins OSPF
+      shell: "vtysh -c 'show ip ospf neighbor'"
+      register: ospf_neighbor_output
+
+    - name: Afficher l'etat des voisinages OSPF
+      debug:
+        var: ospf_neighbor_output.stdout_lines

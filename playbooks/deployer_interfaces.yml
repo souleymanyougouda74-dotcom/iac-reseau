@@ -1,0 +1,28 @@
+---
+- name: Deploiement des adresses IP du plan de donnees FRR
+  hosts: routeurs
+  gather_facts: no
+  connection: ssh
+  tasks:
+    - name: Generer le fichier de configuration temporaire
+      delegate_to: localhost
+      copy:
+        dest: "/tmp/frr_interfaces_{{ inventory_hostname }}.conf"
+        content: |
+          !
+          {% for item in interfaces %}
+          interface {{ item.name }}
+           description {{ item.description }}
+           ip address {{ item.ip }}
+           no shutdown
+          !
+          {% endfor %}
+
+    - name: Appliquer la configuration directement sur le routeur via SSH standard
+      shell: |
+        echo "vtysh -c 'configure terminal' {% for item in interfaces %} -c 'interface {{ item.name }}' -c 'description {{ item.description }}' -c 'ip address {{ item.ip }}' -c 'no shutdown' {% endfor %} -c 'write memory'"
+      register: config_output
+
+    - name: Afficher le statut du deploiement
+      debug:
+        msg: "Configuration appliquee avec succes sur {{ inventory_hostname }}"

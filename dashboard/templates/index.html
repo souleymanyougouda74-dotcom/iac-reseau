@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Ansible - Infrastructure as Code</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>🌐 Dashboard Ansible IaC</h1>
+                <p class="subtitle">Automatisation de l'Infrastructure Réseau avec FRR et OSPF</p>
+            </div>
+            <div class="header-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Exécutions</span>
+                    <span class="stat-value" id="total-exec">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Succès</span>
+                    <span class="stat-value success" id="success-count">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Erreurs</span>
+                    <span class="stat-value error" id="error-count">0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="nav-content">
+                <button class="nav-btn active" data-tab="playbooks">
+                    🎯 Playbooks
+                </button>
+                <button class="nav-btn" data-tab="inventory">
+                    📋 Inventaire
+                </button>
+                <button class="nav-btn" data-tab="logs">
+                    📝 Logs
+                </button>
+                <button class="nav-btn" data-tab="scripts">
+                    🧩 Scripts
+                </button>
+                <button class="nav-btn" data-tab="deployment-map">
+                    🗺️ Carte de Déploiement
+                </button>
+                <button class="nav-btn" data-tab="about">
+                    ℹ️ À Propos
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Tab: Playbooks -->
+            <div id="playbooks-tab" class="tab-content active">
+                <div>
+                    <div class="section-header">
+                        <h2>📚 Playbooks Disponibles</h2>
+                        <p>Sélectionnez et exécutez les playbooks Ansible pour configurer votre infrastructure</p>
+                    </div>
+    
+                    <div class="playbooks-grid" id="playbooks-container">
+                        <!-- Les playbooks seront chargés ici dynamiquement -->
+                        <div class="loading">⏳ Chargement des playbooks...</div>
+                    </div>
+                </div>
+
+                <!-- Résultats d'exécution -->
+                <div id="execution-results" class="execution-results" style="display: none;">
+                    <h3>📊 Résultats d'Exécution</h3>
+                    <div class="result-content">
+                        <div class="result-status" id="result-status"></div>
+                        <div class="result-output">
+                            <button class="btn-toggle" onclick="toggleOutput()">▶ Afficher les détails</button>
+                            <pre id="result-output" class="output-hidden"></pre>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Inventory -->
+            <div id="inventory-tab" class="tab-content">
+                <div class="section-header">
+                    <h2>📋 Inventaire des Routeurs</h2>
+                    <button class="btn btn-primary" onclick="loadInventory()">🔄 Actualiser</button>
+                </div>
+                <div id="inventory-container" class="inventory-container">
+                    <div class="loading">⏳ Chargement de l'inventaire...</div>
+                </div>
+            </div>
+
+            <!-- Tab: Logs -->
+            <div id="logs-tab" class="tab-content">
+                <div class="section-header">
+                    <h2>📝 Historique des Exécutions</h2>
+                </div>
+                <div class="logs-container">
+                    <div id="logs-list" class="logs-list">
+                        <div class="empty-state">Aucune exécution pour le moment</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Scripts -->
+            <div id="scripts-tab" class="tab-content">
+                <div class="section-header">
+                    <h2>🧩 Scripts</h2>
+                    <button class="btn btn-primary" onclick="loadScripts()">🔄 Actualiser</button>
+                </div>
+                <div class="scripts-grid" id="scripts-container">
+                    <div class="loading">⏳ Chargement des scripts...</div>
+                </div>
+                <div id="script-results" class="script-results"></div>
+            </div>
+
+            <!-- Tab: Deployment Map -->
+            <div id="deployment-map-tab" class="tab-content">
+                <div class="section-header">
+                    <h2>🗺️ Carte de Déploiement</h2>
+                    <button class="btn btn-primary" onclick="loadDeploymentMap()">🔄 Actualiser</button>
+                </div>
+
+                <!-- KPIs Section -->
+                <div class="deployment-kpis" id="kpis-container">
+                    <div class="kpi-card">
+                        <div class="kpi-title">Progression</div>
+                        <div class="kpi-value" id="progression-value">0%</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progression-bar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-title">Routeurs OK</div>
+                        <div class="kpi-value" id="routers-ok">0/0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-title">Erreurs</div>
+                        <div class="kpi-value error" id="error-count-map">0</div>
+                    </div>
+                    <div class="kpi-card">
+                        <div class="kpi-title">Alertes</div>
+                        <div class="kpi-value warning" id="alerts-count">0</div>
+                    </div>
+                </div>
+
+                <!-- Timeline Section -->
+                <div class="deployment-timeline" id="timeline-container">
+                    <h3>📅 Timeline des Déploiements</h3>
+                    <div id="timeline-items" class="timeline-items">
+                        <div class="loading">⏳ Chargement de la timeline...</div>
+                    </div>
+                </div>
+
+                <!-- Network Graph Section -->
+                <div class="deployment-graph" id="graph-container">
+                    <h3>🌐 Topologie Réseau</h3>
+                    <svg id="network-graph" class="network-graph-svg" style="min-height: 400px;"></svg>
+                </div>
+            </div>
+
+            <!-- Tab: About -->
+            <div id="about-tab" class="tab-content">
+                <div class="section-header">
+                    <h2>ℹ️ À Propos</h2>
+                </div>
+                <div class="about-content">
+                    <div class="card">
+                        <h3>🎯 Objectif du Projet</h3>
+                        <p>
+                            Ce dashboard facilite l'automatisation du déploiement et de la configuration 
+                            d'une infrastructure réseau basée sur FRRouting (FRR) avec le protocole OSPF.
+                        </p>
+                    </div>
+
+                    <div class="card">
+                        <h3>🔧 Technologies Utilisées</h3>
+                        <ul class="tech-list">
+                            <li><strong>Ansible</strong> - Orchestration d'infrastructure</li>
+                            <li><strong>FRR (FRRouting)</strong> - Suite de protocoles de routage</li>
+                            <li><strong>OSPF</strong> - Protocole de routage dynamique</li>
+                            <li><strong>Flask</strong> - Backend web Python</li>
+                            <li><strong>HTML/CSS/JavaScript</strong> - Frontend interactif</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h3>📚 Playbooks Disponibles</h3>
+                        <ul class="playbook-list">
+                            <li><strong>Deploy</strong> - Démarrage et activation des services FRR</li>
+                            <li><strong>Network</strong> - Configuration des interfaces réseau</li>
+                            <li><strong>OSPF</strong> - Configuration du routage dynamique</li>
+                            <li><strong>Verify</strong> - Vérification de l'état OSPF</li>
+                            <li><strong>Test</strong> - Test de connectivité SSH</li>
+                        </ul>
+                    </div>
+
+                    <div class="card">
+                        <h3>📖 Documentation</h3>
+                        <p>Consultez le fichier README.md à la racine du projet pour plus de détails.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>🚀 Dashboard Ansible IaC v1.0 | Infrastructure as Code Project</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
